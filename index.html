@@ -33,7 +33,9 @@ p{margin:0;max-width:60ch;text-wrap:pretty}a{color:inherit}button,input{font:inh
 header{position:sticky;top:0;z-index:9;background:#fff;padding:12px max(5vw,20px);border-bottom:1px solid var(--riga)}
 header .in{display:flex;align-items:center;gap:28px}.logo{font:500 25px/1.1 Newsreader,Georgia,serif;text-decoration:none;margin-right:auto;white-space:nowrap}
 nav{display:flex;gap:28px}nav a{text-decoration:none;font-weight:500;padding:11px 0}nav a:hover{text-decoration:underline;text-underline-offset:7px}header .btn{min-height:46px;padding:9px 20px}
-@media(max-width:940px){nav{display:none}}
+#menu{display:none;align-items:center;gap:10px;min-height:46px;padding:8px 14px;border:1.500px solid var(--verde);border-radius:3px;background:#fff;color:var(--verde);font-weight:600}#menu i{position:relative;width:20px;height:14px}#menu i::before,#menu i::after{content:"";position:absolute;left:0;right:0;height:2px;background:currentColor;transition:transform .2s,top .2s}#menu i::before{top:2px}#menu i::after{top:10px}#menu[aria-expanded=true] i::before{top:6px;transform:rotate(45deg)}#menu[aria-expanded=true] i::after{top:6px;transform:rotate(-45deg)}nav .solo{display:none}
+@media(max-width:940px){header .in{gap:12px}#menu{display:inline-flex}nav{display:none;position:absolute;left:0;right:0;top:100%;background:#fff;border-bottom:1px solid var(--riga);box-shadow:0 18px 30px #0000001f;padding:6px max(5vw,20px) 20px;max-height:calc(100vh - 80px);overflow:auto}nav.aperto{display:grid;gap:0}nav a{padding:15px 0;font-size:19px;border-bottom:1px solid var(--riga)}}
+@media(max-width:560px){header .in>.btn{display:none}nav .solo{display:flex;margin-top:18px;border:0;padding:12px 26px;font-size:17px;color:#fff}}
 
 .hero{position:relative;background:var(--pietra);overflow:hidden}.hero .in{position:relative;z-index:1;display:flex;align-items:center;min-height:clamp(520px,47vw,640px);padding:48px max(5vw,20px);max-width:none}
 .hero .t{width:min(600px,49%);margin-left:max(0px,calc((90vw - 1180px)/2));display:grid;gap:24px;justify-items:start}.hero .t p{font-size:20px;max-width:32em}.hero .due{display:flex;flex-wrap:wrap;gap:12px}
@@ -85,7 +87,7 @@ footer .btn{background:#fff;color:var(--verde);margin-top:20px}footer .btn:hover
 </head>
 <body>
 <div class="note"><p>Sito di esempio: studio, persone, indirizzo e recapiti sono inventati.</p></div>
-<header><div class="in"><a class="logo" href="#inizio">Studio Valli</a><nav aria-label="Menu"><a href="#attivita">Attività</a><a href="#scadenze">Scadenze</a><a href="#studio">Lo studio</a><a href="#domande">Domande</a><a href="#contatti">Contatti</a></nav><a class="btn" href="#appuntamento">Appuntamento</a></div></header>
+<header><div class="in"><a class="logo" href="#inizio">Studio Valli</a><nav id="voci-menu" aria-label="Menu"><a href="#attivita">Attività</a><a href="#scadenze">Scadenze</a><a href="#studio">Lo studio</a><a href="#domande">Domande</a><a href="#contatti">Contatti</a><a class="btn solo" href="#appuntamento">Richieda un appuntamento</a></nav><a class="btn" href="#appuntamento">Appuntamento</a><button type="button" id="menu" aria-expanded="false" aria-controls="voci-menu"><i aria-hidden="true"></i>Menu</button></div></header>
 <main>
 <section class="hero" id="inizio">
   <svg id="largo" viewBox="0 0 1600 760" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"><use href="#scena"/></svg>
@@ -182,6 +184,9 @@ const scrivi=()=>{const ven=sc.giorno!==null&&GG[sc.giorno].getDay()===5;if(ven&
 const m=['Spettabile Studio Valli,',`vorrei richiedere un appuntamento ${['presso lo studio','in videochiamata','telefonico'][sc.come]}${a?', per '+a:''}.`,q?`La mia disponibilità: ${q}.`:'Vi chiedo di indicarmi le prime date disponibili.',q?'Resto in attesa di conferma.':'','Cordiali saluti'+(nome?',\n'+nome:'')].filter(Boolean).join('\n');
 $('msg').textContent=m;$('wa').href='https://wa.me/?text='+encodeURIComponent(m);$('mail').href='mailto:?subject='+encodeURIComponent('Richiesta di appuntamento')+'&body='+encodeURIComponent(m)};
 for(const k in sc)tocca(k,v=>{sc[k]=sc[k]===+v&&k!=='come'?null:+v;scrivi()});$('nome').addEventListener('input',scrivi);scrivi();
+const tendina=a=>{$('voci-menu').classList.toggle('aperto',a);$('menu').setAttribute('aria-expanded',a)},aperta=()=>$('menu').getAttribute('aria-expanded')==='true';
+$('menu').addEventListener('click',()=>tendina(!aperta()));$('voci-menu').addEventListener('click',e=>{if(e.target.closest('a'))tendina(false)});
+document.addEventListener('click',e=>{if(aperta()&&!e.target.closest('header'))tendina(false)});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&aperta()){tendina(false);$('menu').focus()}});
 let timer;$('chiama').addEventListener('click',()=>{$('avviso').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('avviso').hidden=true,4500)});
 }
 </script>
